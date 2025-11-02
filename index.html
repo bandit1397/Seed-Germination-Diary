@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>주목 씨앗 발아 실험일지</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --accent: #1e293b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+      --muted: #64748b;
+    }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--accent);
+      margin: 0;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { font-size: 1.6rem; margin: 0; color: var(--primary); }
+    .card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; box-sizing: border-box; }
+    textarea { resize: vertical; }
+    .grid { display: grid; gap: 12px; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    button { background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+    button.ghost { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; }
+    .small { color: var(--muted); font-size: 0.85rem; }
+    canvas { width: 100%; height: 250px; margin-top: 10px; }
+    @media (max-width: 700px) { .cols-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌲 주목 씨앗 발아 실험일지</h1>
+      <div class="small">사진 업로드 · 습도 그래프 · 엑셀 내보내기</div>
+    </header>
+
+    <section class="card">
+      <h2>실험 기본 정보</h2>
+      <div class="grid cols-3">
+        <div>
+          <label>실험명</label>
+          <input id="expName" type="text" value="주목 씨앗 발아 실험" />
+        </div>
+        <div>
+          <label>씨앗 채종일</label>
+          <input id="seedDate" type="date" />
+        </div>
+        <div>
+          <label>배치명 / 수량</label>
+          <input id="batchInfo" type="text" placeholder="예: 배치A / 50개" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>일지 입력</h2>
+      <div class="grid cols-3">
+        <div>
+          <label>날짜</label>
+          <input id="entryDate" type="date" />
+        </div>
+        <div>
+          <label>단계</label>
+          <select id="entryStage">
+            <option>채종/정선</option>
+            <option>온습처리</option>
+            <option>냉습처리</option>
+            <option>파종</option>
+            <option>발아관리</option>
+            <option>순화/이식</option>
+          </select>
+        </div>
+        <div>
+          <label>관찰자</label>
+          <input id="observer" type="text" placeholder="예: 홍길동" />
+        </div>
+      </div>
+
+      <div class="grid cols-3" style="margin-top:12px">
+        <div>
+          <label>온도 (℃)</label>
+          <input id="temp" type="number" step="0.1" placeholder="예: 4" />
+        </div>
+        <div>
+          <label>습도 (%)</label>
+          <input id="hum" type="number" step="1" placeholder="예: 75" />
+        </div>
+        <div>
+          <label>토양 / 매체</label>
+          <input id="media" type="text" placeholder="예: 모래+피트모스" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>관찰 내용</label>
+        <textarea id="notes" rows="3" placeholder="씨앗 상태, 곰팡이 여부 등"></textarea>
+      </div>
+
+      <div class="grid cols-2" style="margin-top:12px">
+        <div>
+          <label>조치사항</label>
+          <input id="actions" type="text" placeholder="예: 모래 교체 / 환기" />
+        </div>
+        <div>
+          <label>발아 여부</label>
+          <select id="germ">
+            <option>-</option>
+            <option>미발아</option>
+            <option>부분발아</option>
+            <option>발아</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>사진 업로드</label>
+        <input id="photoUpload" type="file" accept="image/*" multiple />
+      </div>
+
+      <div style="margin-top:12px" class="actions">
+        <button id="addEntry">기록 추가</button>
+        <button id="clearForm" class="ghost">양식 초기화</button>
+        <button id="downloadExcel" class="ghost">엑셀(xlsx) 다운로드</button>
+        <button id="printBtn" class="ghost">인쇄</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>기록 테이블</h2>
+      <div style="overflow:auto; max-height:400px">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>날짜</th><th>단계</th><th>관찰자</th><th>온도</th><th>습도</th><th>토양/매체</th><th>관찰내용</th><th>조치</th><th>발아</th><th>사진</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <canvas id="humidityChart"></canvas>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script>
+    const tableBody = document.querySelector('#logTable tbody');
+    const humidityData = [];
+
+    document.getElementById('entryDate').value = new Date().toISOString().slice(0,10);
+
+    function addRow(entry){
+      const tr = document.createElement('tr');
+      const photoHTML = entry.photos.map(p=>`<img src="${p}" style="width:50px;height:50px;border-radius:6px;object-fit:cover;margin-right:4px"/>`).join('');
+      tr.innerHTML = `
+        <td>${entry.date}</td>
+        <td>${entry.stage}</td>
+        <td>${entry.observer}</td>
+        <td>${entry.temp}</td>
+        <td>${entry.hum}</td>
+        <td>${entry.media}</td>
+        <td>${entry.notes}</td>
+        <td>${entry.actions}</td>
+        <td>${entry.germ}</td>
+        <td>${photoHTML}</td>
+        <td><button class='ghost' data-del>삭제</button></td>
+      `;
+      tableBody.appendChild(tr);
+      humidityData.push({x: entry.date, y: Number(entry.hum)});
+      updateChart();
+    }
+
+    document.getElementById('addEntry').addEventListener('click', ()=>{
+      const fileInput = document.getElementById('photoUpload');
+      const photos = [];
+      for (const file of fileInput.files){
+        const url = URL.createObjectURL(file);
+        photos.push(url);
+      }
+      const entry = {
+        date: document.getElementById('entryDate').value,
+        stage: document.getElementById('entryStage').value,
+        observer: document.getElementById('observer').value,
+        temp: document.getElementById('temp').value,
+        hum: document.getElementById('hum').value,
+        media: document.getElementById('media').value,
+        notes: document.getElementById('notes').value,
+        actions: document.getElementById('actions').value,
+        germ: document.getElementById('germ').value,
+        photos
+      };
+      addRow(entry);
+    });
+
+    tableBody.addEventListener('click', (e)=>{
+      if(e.target.dataset.del){ e.target.closest('tr').remove(); }
+    });
+
+    const ctx = document.getElementById('humidityChart');
+    let chart = new Chart(ctx, {
+      type: 'line',
+      data: { datasets: [{ label: '습도 로그 (%)', data: humidityData, borderColor: '#2563eb', fill: false }] },
+      options: { scales: { x: { type: 'time', time: { unit: 'day' } }, y: { beginAtZero: true, max: 100 } } }
+    });
+
+    function updateChart(){ chart.update(); }
+
+    document.getElementById('downloadExcel').addEventListener('click', ()=>{
+      const wb = XLSX.utils.book_new();
+      const ws_data = [['날짜','단계','관찰자','온도','습도','토양/매체','관찰내용','조치','발아']];
+      document.querySelectorAll('#logTable tbody tr').forEach(tr=>{
+        const row = Array.from(tr.querySelectorAll('td')).slice(0,9).map(td=>td.textContent);
+        ws_data.push(row);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, '발아기록');
+      XLSX.writeFile(wb, '주목_발아기록.xlsx');
+    });
+
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+  </script>
+</body>
+</html>
